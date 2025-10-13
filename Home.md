@@ -1,3 +1,5 @@
+
+
 ## Sector ETFs
 
 行業 | SPDR  | Vanguard  | iShares  | 備註
@@ -13,4 +15,11 @@
 不動產 | XLRE | VNQ | IYR | VNQ 是最知名房地產 ETF
 公用事業 | XLU | VPU | IDU | 三者高度重疊
 通訊服務 | XLC | VOX | IYZ | VOX、IYZ 各有細微差異（VOX 偏大型科技）
+
+## References
+
+widgets/watchlists/[market-overview](https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview/)  
+widgets/heatmaps/[etf-heatmap](https://www.tradingview.com/widget-docs/widgets/heatmaps/etf-heatmap/)  
+widgets/watchlists/[market-quotes/](https://www.tradingview.com/widget-docs/widgets/watchlists/market-quotes/)  
+widgets/news/[top-stories](https://www.tradingview.com/widget-docs/widgets/news/top-stories/)  
 
