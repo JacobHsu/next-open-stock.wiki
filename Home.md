@@ -27,4 +27,4 @@ widgets/watchlists/[market-overview](https://www.tradingview.com/widget-docs/wid
 widgets/heatmaps/[etf-heatmap](https://www.tradingview.com/widget-docs/widgets/heatmaps/etf-heatmap/)  
 widgets/watchlists/[market-quotes](https://www.tradingview.com/widget-docs/widgets/watchlists/market-quotes/)  
 widgets/news/[top-stories](https://www.tradingview.com/widget-docs/widgets/news/top-stories/)  
-
+widgets/[tickers](https://www.tradingview.com/widget-docs/widgets/tickers/)  
