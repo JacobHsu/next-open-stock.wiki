@@ -30,3 +30,4 @@ widgets/news/[top-stories](https://www.tradingview.com/widget-docs/widgets/news/
 widgets/[tickers](https://www.tradingview.com/widget-docs/widgets/tickers/)  
 
 widgets/charts/[advanced-chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/)  
+widgets/[symbol-details](https://www.tradingview.com/widget-docs/widgets/symbol-details/)  
