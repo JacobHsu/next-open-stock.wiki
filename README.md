@@ -1,8 +1,6 @@
 <div align="center">
   <br />
-  <a href="#" target="_blank">
-    <img src="./public/assets/images/dashboard.png" alt="專案橫幅" />
-  </a>
+
   © Open Dev Society。本專案採用 AGPL-3.0 授權；如果您修改、重新發布或部署本專案（包括作為網路服務），您必須在相同授權下釋出您的原始碼並標註 OpenStock。
   <br />
   <br/>
