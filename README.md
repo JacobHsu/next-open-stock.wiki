@@ -1,9 +1,5 @@
 <div align="center">
-  <br />
 
-  © Open Dev Society。本專案採用 AGPL-3.0 授權；如果您修改、重新發布或部署本專案（包括作為網路服務），您必須在相同授權下釋出您的原始碼並標註 OpenStock。
-  <br />
-  <br/>
 
   <div>
     <img src="https://img.shields.io/badge/-Next.js-black?style=for-the-badge&logoColor=white&logo=next.js&color=000000" alt="Next.js badge" />
