@@ -31,3 +31,4 @@ widgets/[tickers](https://www.tradingview.com/widget-docs/widgets/tickers/)
 
 widgets/charts/[advanced-chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/)  
 widgets/[symbol-details](https://www.tradingview.com/widget-docs/widgets/symbol-details/)  
+widgets/screeners/[screener](https://www.tradingview.com/widget-docs/widgets/screeners/screener/)  
