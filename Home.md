@@ -161,8 +161,6 @@ CMI | 康明斯 | 柴油發動機和動力系統供應商
 FAST | 快扣| 緊固件和工業供應品流通商
 
 
-</html>
-
 ## References
 
 widgets/watchlists/[market-overview](https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview/)  
