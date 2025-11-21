@@ -1,3 +1,4 @@
+zread.ai/Open-Dev-Society/[OpenStock](https://zread.ai/Open-Dev-Society/OpenStock)
 
 ## ETF 
 
