@@ -1,0 +1,109 @@
+### 為什麼選擇 Next.js 15 的 App Router 而不是 Pages Router？
+
+<details>
+<summary>查看</summary>
+
+#### 選擇 App Router 的原因：
+
+1. **更好的效能表現**
+   - Server Components 預設啟用，減少客戶端 JavaScript bundle 大小
+   - 串流渲染（Streaming）讓頁面可以漸進式載入
+   - 自動程式碼分割更細緻
+
+2. **更直觀的路由結構**
+   - 基於檔案系統的路由更符合直覺
+   - Layout、Loading、Error 等特殊檔案讓關注點分離更清晰
+   - 平行路由和攔截路由提供更靈活的 UI 模式
+
+3. **資料獲取的改進**
+   - Server Actions 讓表單提交和資料變更更簡單
+   - 原生支援 `async/await` 在 Server Components
+   - 不需要 `getServerSideProps` 或 `getStaticProps`
+
+
+#### React Server Components (RSC)
+
+更好的效能表現：從 Client-Side 到 Server-First  
+在 Page Router 中，所有的元件預設都是 Client Components，這意味著瀏覽器需要下載並執行大量的 JavaScript。  
+在 App Router中， 預設所有元件都是 Server Components。它們在伺服器上渲染，只將生成的 HTML 和極少量的資料發送到客戶端。這大幅減少了 JavaScript Bundle 的體積。  
+
+#### 串流渲染 (Streaming)
+
+App Router 支援透過 loading.js 或是 React <Suspense> 實現串流。伺服器可以先傳送頁面的骨架（Skeleton），等資料準備好後再「推播」剩下的內容，使用者不需要等待整個頁面 API 都抓完才能看到畫面。  
+
+### 路由段（Route Segments）的獨立分割
+
+Page Router 是以「頁面」為最小分割單位。如果你有 10 個頁面共用一個側邊欄（Sidebar），切換頁面時，雖然側邊欄不會重新渲染，但分割的顆粒度仍停留在整個 Page。
+App Router 的優勢： 它是基於 Layout 階層 進行分割的。 layout.js、page.js、甚至嵌套的 template.js 都是獨立的小塊。
+
+
+特性 | Page Router | App Router
+-- | -- | --
+最小分割單位 | 頁面 (Page) | 路由段 (Segment) / 組件
+JS 內容 | 包含 Server 端的渲染邏輯 | 僅包含 Client Component 互動邏輯
+切換成本 | 需加載完整的新頁面 JS | 僅加載該層級所需的 JS
+Bundle 大小 | 隨著頁面複雜度線性增加 | 顯著減小，因多數代碼留在 Server
+
+
+#### Server Actions 
+
+是 Next.js App Router 中最具革命性的功能之一。簡單來說，它讓你能夠在 React 組件中直接定義並呼叫執行在伺服器上的異步函數。
+
+在過去，如果你要處理表單提交，你需要建立一個 API Route (/api/user)，然後在前端使用 fetch 或 axios 發送請求。有了 Server Actions，這一切變得像呼叫普通函數一樣簡單。
+
+
+雖然 Server Actions 看起來寫在前端代碼附近，但它們在執行時會變成一個 POST 請求。
+
+'use server' 指令： 這是啟動關鍵。你必須在函數頂部或檔案頂部標註這行字，Next.js 才會知道這段程式碼必須在伺服器端執行，且永遠不會被打包到客戶端的 JavaScript 中。
+
+安全性： 因為程式碼留在伺服器，你可以在 Server Action 中直接寫數據庫查詢（如 Prisma、Mongoose）或使用私密的 API Key，而不用擔心洩露給瀏覽器。
+
+</details>
+
+---
+
+
+### 在這個項目中利用了 App Router 的哪些特性？
+
+<details>
+<summary>查看</summary>
+
+#### 在 OpenStock 中使用的 App Router 特性：
+
+```typescript
+// 1. 路由群組 (Route Groups)
+app/
+  (auth)/          // 認證相關頁面群組
+    layout.tsx     // 共用的認證 layout
+    sign-in/
+    sign-up/
+  (root)/          // 主要應用程式群組
+    layout.tsx     // 主應用的 layout
+    stocks/
+    watchlist/
+
+// 2. 動態路由與平行載入
+app/(root)/stocks/[symbol]/page.tsx  // 動態股票代碼
+
+// 3. Server Actions
+lib/actions/
+  finnhub.actions.ts   // 伺服器端的 API 呼叫
+  watchlist.actions.ts // 資料庫操作
+
+// 4. Metadata API
+app/layout.tsx
+export const metadata = {
+  title: 'OpenStock',
+  description: '開源股票市場平台'
+}
+```
+
+#### 具體優勢：
+
+- **減少 70% 的客戶端 JavaScript**：大部分組件都是 Server Components
+- **更快的初始載入**：使用 Streaming 讓 TradingView widgets 不阻塞頁面渲染
+- **簡化的資料流**：Server Actions 讓 watchlist 的 CRUD 操作不需要建立 API routes
+
+</details>
+
+---
