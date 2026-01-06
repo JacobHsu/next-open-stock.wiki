@@ -107,3 +107,91 @@ export const metadata = {
 </details>
 
 ---
+
+### 項目使用了 Tailwind CSS v4，和 v3 遇到了什麼遷移問題？
+
+<details>
+<summary>查看</summary>
+
+#### Tailwind CSS v4 的主要變更：
+
+1. **不再需要 `tailwind.config.js`**
+   ```css
+   /* 改用 CSS 變數配置 */
+   @import "tailwindcss";
+
+   @theme {
+     --color-brand: #3b82f6;
+     --font-family-display: 'Inter', sans-serif;
+   }
+   ```
+
+2. **原生 CSS 層疊層（Cascade Layers）**
+   ```css
+   @layer theme, base, components, utilities;
+   ```
+
+3. **更快的編譯速度**
+   - 使用 Lightning CSS 引擎
+   - 比 v3 快約 5-10 倍
+
+#### 在 OpenStock 中的配置：
+
+```javascript
+// postcss.config.mjs
+export default {
+  plugins: {
+    '@tailwindcss/postcss': {} // v4 的 PostCSS 插件
+  }
+}
+```
+
+```json
+// package.json
+{
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "tailwindcss": "^4"
+  }
+}
+```
+
+#### 遷移中遇到的問題：
+
+1. **shadcn/ui 相容性**
+   - shadcn 的某些組件仍依賴 v3 的配置方式
+   - 解決方案：手動調整 `components.json`
+
+2. **自訂顏色配置**
+   ```css
+   /* v3: tailwind.config.js */
+   theme: {
+     extend: {
+       colors: {
+         brand: '#3b82f6'
+       }
+     }
+   }
+
+   /* v4: globals.css */
+   @theme {
+     --color-brand: #3b82f6;
+   }
+   ```
+
+3. **插件生態系統**
+   - 部分第三方插件尚未支援 v4
+   - 例如：`tw-animate-css` 需要特殊處理
+
+#### 為什麼選擇 v4？
+
+   - 配合 Turbopack 使用，開發體驗絲般順滑
+   - 生產構建時間減少約 40%
+   - 擁抱 CSS 原生特性（變數、層疊層）
+   - 更好的 IDE 支援和型別提示
+
+</details>
+
+
+
+
