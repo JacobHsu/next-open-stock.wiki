@@ -198,7 +198,7 @@ export default {
 ### 在 `SearchCommand.tsx:45` 中實現了防抖（debounce）
 
 <details>
-<summary>查看答案</summary>
+<summary>查看</summary>
 
 #### 防抖（Debounce）vs 節流（Throttle）
 
@@ -276,5 +276,180 @@ const throttledSearch = useThrottle(handleSearch, 300);
 </details>
 
 ---
+
+### `useTradingViewWidget.tsx:8-9` 中用了 `dataset.loaded` 來防止重複加載
+
+<details>
+<summary>查看</summary>
+
+#### 問題場景：
+
+```typescript
+useEffect(() => {
+  if (!containerRef.current) return;
+  if (containerRef.current.dataset.loaded) return; // 🎯 關鍵檢查
+
+  // 載入 TradingView 腳本...
+}, [scriptUrl, config, height])
+```
+
+#### 解決的問題：
+
+**問題 1：React Strict Mode 的雙重渲染**
+
+```typescript
+// React 18 Strict Mode 會執行兩次 useEffect
+<StrictMode>
+  <App />
+</StrictMode>
+
+// 沒有 dataset.loaded 的話：
+// 第一次執行：載入腳本 ✓
+// 第二次執行：又載入一次腳本 ✗ (重複！)
+```
+
+**問題 2：快速路由切換**
+
+```typescript
+// 使用者快速切換股票
+/stocks/AAPL → /stocks/TSLA → /stocks/AAPL
+
+// 如果 AAPL 頁面的 cleanup 還沒完成，
+// 第二次進入會重複載入
+```
+
+**問題 3：TradingView 腳本的副作用**
+
+```typescript
+// TradingView 腳本會：
+// 1. 在全域註冊事件監聽器
+// 2. 建立 WebSocket 連接
+// 3. 設定定時器
+
+// 重複載入會造成：
+// - 記憶體洩漏
+// - 多個 WebSocket 連接
+// - 圖表資料重複請求
+```
+
+#### 當前實作的優缺點：
+
+**優點：**
+- ✅ 簡單有效
+- ✅ 利用 DOM API，不額外佔用記憶體
+- ✅ 可以在 DevTools 中直接檢視
+
+**缺點：**
+- ❌ 依賴 DOM 狀態，不是純 React 方式
+- ❌ 如果 ref 被替換，`dataset` 會丟失
+- ❌ TypeScript 型別不夠嚴謹
+
+#### 其他解決方案：
+
+**方案 1：使用 useRef 標記**
+
+```typescript
+const useTradingViewWidget = (scriptUrl: string, config: object, height = 600) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isLoadedRef = useRef(false); // 🎯 用 ref 追蹤
+
+  useEffect(() => {
+    if (!containerRef.current || isLoadedRef.current) return;
+
+    // 載入腳本...
+    isLoadedRef.current = true;
+
+    return () => {
+      isLoadedRef.current = false;
+    };
+  }, [scriptUrl, config, height]);
+
+  return containerRef;
+};
+```
+
+**優點**：純 React 方式，型別安全
+**缺點**：需要額外的 ref
+
+**方案 2：使用 useEffectOnce（只執行一次）**
+
+```typescript
+import { useEffectOnce } from 'react-use';
+
+const useTradingViewWidget = (scriptUrl: string, config: object, height = 600) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffectOnce(() => {
+    if (!containerRef.current) return;
+
+    const script = document.createElement("script");
+    script.src = scriptUrl;
+    script.async = true;
+    script.innerHTML = JSON.stringify(config);
+    containerRef.current.appendChild(script);
+
+    return () => {
+      containerRef.current?.removeChild(script);
+    };
+  });
+
+  return containerRef;
+};
+```
+
+**優點**：語意清晰
+**缺點**：config 變更時不會重新載入
+
+**方案 3：使用唯一 key（最佳方案）**
+
+```typescript
+// TradingViewWidget.tsx
+const TradingViewWidget = ({ scriptUrl, config, height }: Props) => {
+  const widgetKey = useMemo(
+    () => `${scriptUrl}-${JSON.stringify(config)}`,
+    [scriptUrl, config]
+  );
+
+  return (
+    <div key={widgetKey}> {/* 🎯 key 變更時強制重新掛載 */}
+      <WidgetContent scriptUrl={scriptUrl} config={config} height={height} />
+    </div>
+  );
+};
+
+// WidgetContent - 簡化的 hook，不需要防重複邏輯
+const useTradingViewWidget = (scriptUrl: string, config: object, height = 600) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    // 直接載入，不需要檢查
+    const script = document.createElement("script");
+    script.src = scriptUrl;
+    script.async = true;
+    script.innerHTML = JSON.stringify(config);
+    containerRef.current.appendChild(script);
+
+    return () => {
+      if (containerRef.current) {
+        containerRef.current.innerHTML = '';
+      }
+    };
+  }, []); // 空依賴，因為 key 變更會重新掛載
+
+  return containerRef;
+};
+```
+
+**優點**：
+- ✅ 最符合 React 哲學
+- ✅ 自動處理 config 變更
+- ✅ 不需要額外的防重複邏輯
+
+</details>
+
+---
+
 
 
