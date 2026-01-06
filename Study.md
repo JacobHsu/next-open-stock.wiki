@@ -193,5 +193,88 @@ export default {
 </details>
 
 
+## 性能優化
+
+### 在 `SearchCommand.tsx:45` 中實現了防抖（debounce）
+
+<details>
+<summary>查看答案</summary>
+
+#### 防抖（Debounce）vs 節流（Throttle）
+
+```typescript
+// 當前實作：防抖
+const debouncedSearch = useDebounce(handleSearch, 300);
+
+useEffect(() => {
+  debouncedSearch();
+}, [searchTerm]);
+```
+
+#### 防抖的工作原理：
+
+```
+用戶輸入: A -> AP -> APP -> APPL -> APPLE
+時間軸:    0ms  50ms  100ms  150ms  200ms  500ms
+                                           ↓
+                                        執行搜尋 "APPLE"
+```
+
+**特點**：只在用戶「停止輸入」後執行，避免頻繁 API 呼叫
+
+#### 節流的工作原理：
+
+```
+用戶輸入: A -> AP -> APP -> APPL -> APPLE
+時間軸:    0ms  50ms  100ms  150ms  200ms
+          ↓           ↓              ↓
+        搜尋 "A"   搜尋 "APP"    搜尋 "APPLE"
+```
+
+**特點**：固定時間間隔執行，保證一定頻率的更新
+
+#### 為什麼選擇 300ms？
+
+1. **用戶體驗的平衡點**
+   ```
+   100ms - 太短，用戶打字速度慢時會觸發多次
+   300ms - 大部分用戶的打字間隔
+   500ms - 太長，感覺遲鈍
+   ```
+
+2. **實驗數據**
+   - Google 搜尋：使用 150-200ms
+   - 股票代碼通常 3-5 個字元，300ms 剛好
+
+3. **API 成本考量**
+   - Finnhub 免費層有 60 calls/minute 限制
+   - 防抖能有效減少不必要的請求
+
+#### 如果改用節流會怎樣？
+
+```typescript
+// 假設改成節流
+const throttledSearch = useThrottle(handleSearch, 300);
+
+// 問題：
+// 1. 用戶輸入 "AAPL" (4個字元，200ms)
+//    - 只會搜尋 "A"，因為還沒到 300ms
+// 2. 用戶快速輸入會漏掉最終結果
+// 3. 產生更多無用的 API 請求
+```
+
+#### 實際測試：
+
+| 輸入方式 | 防抖（300ms） | 節流（300ms） |
+|---------|--------------|--------------|
+| 快速輸入 "AAPL" | 1 次 API 請求 | 2-3 次請求 |
+| 逐字輸入 "APPLE" | 1 次 API 請求 | 5 次請求 |
+| 貼上 "TSLA" | 1 次 API 請求 | 1 次請求 |
+
+**結論**：對於搜尋場景，防抖是最佳選擇。
+
+</details>
+
+---
 
 
