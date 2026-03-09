@@ -165,7 +165,7 @@ FAST | 快扣| 緊固件和工業供應品流通商
 ## References
 
 widgets/watchlists/[market-overview](https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview/)  
-widgets/heatmaps/[etf-heatmap](https://www.tradingview.com/widget-docs/widgets/heatmaps/etf-heatmap/)  
+widgets/heatmaps/[etf-heatmap](https://www.tradingview.com/widget-docs/widgets/heatmaps/etf-heatmap/)  [stock-heatmap](https://www.tradingview.com/widget-docs/widgets/heatmaps/stock-heatmap/)  
 widgets/watchlists/[market-quotes](https://www.tradingview.com/widget-docs/widgets/watchlists/market-quotes/)  
 widgets/news/[top-stories](https://www.tradingview.com/widget-docs/widgets/news/top-stories/)  
 widgets/[tickers](https://www.tradingview.com/widget-docs/widgets/tickers/)  
